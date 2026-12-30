@@ -28,39 +28,29 @@ sudo service bluetooth restart
 
 ## Evoluent Vertical Mouse 4
 
-### X11
 ![Evoluent VerticalMouse 4 button labels](img/evoluent_mouse_buttons_labeled.png)
 
+The buttons are remapped once, at the evdev level, by the udev hwdb rule below. That rule
+applies to both X11 and Wayland sessions.
+
+### X11
+
+Do not add an X11 remap on top of the hwdb rule. An `xinput set-button-map` call, an
+`Option "ButtonMapping"` in `/etc/X11/xorg.conf.d/` or `/usr/share/X11/xorg.conf.d/`, or the
+`nas-dev/scripts/evoluent_d_watchdog.sh` autostart entry remaps the already-remapped buttons,
+so the mouse is wrong under X11 and correct under Wayland.
+
+Check that nothing is remapping in an X11 session (the map should be the identity
+`1 2 3 4 5 ...`):
+
 ```bash
-$ xinput
-⎡ Virtual core pointer                                   id=2  [master pointer  (3)]
-⎜   ↳ Virtual core XTEST pointer                         id=4  [slave  pointer  (2)]
-⎜   ↳ Logitech USB Multimedia Keyboard Consumer Control  id=8  [slave  pointer  (2)]
-⎜   ↳ Kingsis Peripherals Evoluent VerticalMouse 4       id=11 [slave  pointer  (2)]
-
-$ lsusb | grep -i evol
-Bus 001 Device 007: ID 1a7c:0191 Evoluent VerticalMouse 4
+xinput get-button-map "SONiX Evoluent VerticalMouse 4"
 ```
 
-```bash
-# Map right click to middle button
-# Map nothing to right button
-# Map middle click to mouse wheel press
-$ xinput set-button-map "Kingsis Peripherals Evoluent VerticalMouse 4" 1 3 0 4 5 6 7 8 2 10
-```
-
-```text
-# Make file: /usr/share/X11/xorg.conf.d/90-evoluent.conf
-Section "InputClass"
-        Identifier      "Evoluent"
-        MatchUSBID      "1a7c:0191"
-        Option "ButtonMapping" "1 3 0 4 5 6 7 8 2 10"
-EndSection
-```
 ### Wayland
 
 `xinput set-button-map` is an X11 command and does not remap the physical device under Wayland.  
-Use a udev hwdb rule to remap the mouse at the evdev level.
+Use a udev hwdb rule to remap the mouse at the evdev level. The same rule covers X11.
 
 - Device: SONiX Evoluent VerticalMouse 4
 - Bus: `0003` (Not the physical USB number from `lsusb`)
@@ -120,7 +110,7 @@ evdev:input:b0003v1A7Cp0191*
  KEYBOARD_KEY_90005=btn_middle
  KEYBOARD_KEY_90006=btn_side
 
-# Corded Evoluent Mouse
+# Corded Evoluent Mouse (the wireless one is e0100 and uses the block above)
 evdev:input:b0003v1A7Cp0191e0111*
  ID_INPUT_KEY=1
  ID_INPUT_KEYBOARD=1
