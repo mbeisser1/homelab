@@ -61,7 +61,7 @@ Download and install for `dnsmasq`.
 
 | Client Name               | MAC Address       | IP Address     |
 | ------------------------- | ----------------- | -------------- |
-| NAS Workstation (10G NIC) | 4E:66:DE:4F:69:F4 | 192.168.50.100 |
+| NAS Workstation (br0)     | 4E:66:DE:4F:69:F4 | 192.168.50.100 |
 | Windows 11 VM             | VM assigned       | 192.168.50.110 |
 | NAS Hosted                | VM assigned       | 192.168.50.120 |
 | Brother Printer HL-2280DW | 00:80:92:CB:6B:AE | 192.168.50.200 |

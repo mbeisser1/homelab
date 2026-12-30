@@ -1,0 +1,14 @@
+network:
+  version: 2
+  renderer: NetworkManager
+  ethernets:
+    nic-5g:
+      dhcp4: no
+      dhcp6: no
+  bridges:
+    br0:
+      interfaces: [nic-5g]
+      dhcp4: yes
+      dhcp6: no
+      parameters:
+        stp: false

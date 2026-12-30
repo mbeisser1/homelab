@@ -31,7 +31,7 @@ a regular device on your network with full access to network resources including
 
 - Ubuntu host using NetworkManager (not systemd-networkd)
 - KVM/QEMU and libvirt installed
-- A physical network interface connected to your network (this guide uses `nic-10g`)
+- A physical network interface connected to your network (this guide uses `nic-5g`)
 - A Windows 11 VM already created in libvirt
 
 ---
@@ -55,7 +55,7 @@ ip addr
 
 Note the following for your primary interface:
 
-- Interface name (e.g., `nic-10g`, `eth0`, `enp3s0`)
+- Interface name (e.g., `nic-5g`, `eth0`, `enp3s0`)
 - Current IP address
 - MAC address
 
@@ -83,22 +83,27 @@ network: {config: disabled}
 sudo vim /etc/netplan/02-bridge.yaml
 ```
 
-Add the following, replacing `nic-10g` with your interface name:
+Add the following, replacing `nic-5g` with your interface name:
 
 ```yaml
 network:
   version: 2
   renderer: NetworkManager
   ethernets:
-    nic-10g:
+    nic-5g:
       dhcp4: no
       dhcp6: no
   bridges:
     br0:
-      interfaces: [nic-10g]
+      interfaces: [nic-5g]
       dhcp4: yes
       dhcp6: no
+      parameters:
+        stp: false
 ```
+
+`stp: false` skips the ~30 second listening/learning delay on every link-up. Spanning tree
+is only useful when the bridge has more than one physical port.
 
 If you prefer a static IP instead of DHCP:
 
@@ -107,19 +112,20 @@ network:
   version: 2
   renderer: NetworkManager
   ethernets:
-    nic-10g:
+    nic-5g:
       dhcp4: no
       dhcp6: no
   bridges:
     br0:
-      interfaces: [nic-10g]
+      interfaces: [nic-5g]
       addresses: [192.168.50.100/24]
       routes:
-
-- to: default
+        - to: default
           via: 192.168.50.1
       nameservers:
         addresses: [8.8.8.8, 1.1.1.1]
+      parameters:
+        stp: false
 ```
 
 ---
@@ -166,7 +172,7 @@ Expected output:
 Check that the physical interface is enslaved to the bridge:
 
 ```bash
-ip addr show nic-10g
+ip addr show nic-5g
 ```
 
 Expected output:
@@ -180,7 +186,7 @@ Verify NetworkManager connections:
 nmcli connection show
 ```
 
-You should see `netplan-br0` and `netplan-nic-10g` listed as active connections.
+You should see `netplan-br0` and `netplan-nic-5g` listed as active connections.
 
 ---
 
@@ -254,10 +260,10 @@ run the following in Windows PowerShell as Administrator:
 Get-NetAdapter
 
 # Set static IP
-New-NetIPAddress -InterfaceAlias &quot;Ethernet&quot; -IPAddress 192.168.50.150 -PrefixLength 24 -DefaultGateway 192.168.50.1
+New-NetIPAddress -InterfaceAlias "Ethernet" -IPAddress 192.168.50.150 -PrefixLength 24 -DefaultGateway 192.168.50.1
 
 # Set DNS
-Set-DnsClientServerAddress -InterfaceAlias &quot;Ethernet&quot; -ServerAddresses 192.168.50.1, 8.8.8.8
+Set-DnsClientServerAddress -InterfaceAlias "Ethernet" -ServerAddresses 192.168.50.1, 8.8.8.8
 ```
 
 ---
@@ -287,9 +293,24 @@ net use P: \\192.168.50.100\ShareName
 **Bridge does not get an IP after applying netplan:**
 
 ```bash
-sudo nmcli connection down netplan-nic-10g
+sudo nmcli connection down netplan-nic-5g
 sudo nmcli connection up netplan-br0
 ip addr show br0
+```
+
+**Bridge port uses the wrong profile, or a second NIC joins the bridge:**
+
+`nmcli connection show` should list exactly one ethernet profile for the bridge port, named
+after the interface (`netplan-nic-5g`). If another profile is active on the port, it is
+usually a leftover `/etc/netplan/90-NM-<uuid>.yaml` that NetworkManager wrote for an earlier
+interface. A leftover with `match: {}` has no interface name and attaches to any ethernet
+device. Delete it, along with any stanza for an interface name that no longer exists
+(for example a pre-rename `enp12s0` in `50-cloud-init.yaml`):
+
+```bash
+nmcli -f NAME,TYPE,DEVICE connection show
+sudo nmcli connection delete <stale-profile-name>
+sudo netplan apply
 ```
 
 **Physical interface still has an IP address:**
@@ -299,7 +320,7 @@ sudo netplan apply
 ip addr
 ```
 
-Verify `nic-10g` shows `master br0` and has no IP address of its own.
+Verify `nic-5g` shows `master br0` and has no IP address of its own.
 
 **VM does not get an IP on the physical network:**
 
@@ -318,7 +339,7 @@ virsh dumpxml your-vm-name | grep -A5 interface
 Restart the VM:
 
 ```bash
-virsh shutdown your-vm-name &amp;&amp; virsh start your-vm-name
+virsh shutdown your-vm-name && virsh start your-vm-name
 ```
 
 **Lost network access after applying netplan:**
@@ -334,6 +355,6 @@ check your YAML for indentation errors (YAML is whitespace-sensitive).
 After completing this guide:
 
 - `br0` is the host's active network interface with an IP on your physical network
-- `nic-10g` is enslaved to `br0` and has no IP of its own
+- `nic-5g` is enslaved to `br0` and has no IP of its own
 - The Windows VM is connected to `br0` and appears as a regular device on your network
 - The VM has full access to host services (Samba, etc.) and all other network devices

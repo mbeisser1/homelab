@@ -214,10 +214,10 @@ Network:
     driver: rtw89_8922ae
   IF: nic-wifi state: down mac: 58:02:05:d4:84:4c
   Device-2: Realtek RTL8126 5GbE driver: r8169
-  IF: nic-5g state: down mac: 9c:6b:00:ab:ba:b1
+  IF: nic-5g state: up speed: 2500 Mbps duplex: full mac: 9c:6b:00:ab:ba:b1
   Device-3: Aquantia AQtion AQC113 NBase-T/IEEE 802.3an Ethernet [Antigua
     10G] driver: atlantic
-  IF: nic-10g state: up speed: 2500 Mbps duplex: full mac: 9c:6b:00:ab:ba:a0
+  IF: nic-10g state: down mac: 9c:6b:00:ab:ba:a0
   IF-ID-1: br0 state: up speed: 2500 Mbps duplex: unknown
     mac: 4e:66:de:4f:69:f4
   IF-ID-2: docker0 state: down mac: ca:1f:d7:ff:b4:98
