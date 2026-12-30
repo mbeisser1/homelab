@@ -12,10 +12,24 @@ I wanted a single workstation that could:
 
 - [Evoluent Vertical Mouse 4](#evoluent-vertical-mouse-4)
 
+## Bluetooth Keyboard
+
+If logitech keyboard is lagging and repeating keys:
+
+Increase the IdleTimeout in `/etc/bluetooth/input.conf` or set it to 0 to disable it.
+
+You can also try setting FastConnectable to true in /etc/bluetooth/main.conf to allow the devices to reconnect faster at the trade off of increased power consumption.
+
+Restart blue tooth after any changes:
+
+```bash
+sudo service bluetooth restart
+```
+
 ## Evoluent Vertical Mouse 4
 
 ### X11
-![Evoluent VerticalMouse 4 button labels](../evoluent_mouse_buttons_labeled.png)
+![Evoluent VerticalMouse 4 button labels](img/evoluent_mouse_buttons_labeled.png)
 
 ```bash
 $ xinput
@@ -89,6 +103,15 @@ sudo vim /etc/udev/hwdb.d/99-evoluent.hwdb
 Paste this exact content:
 
 ```text
+# this one works. Make sure X11 isn't overwriting
+evdev:input:b0003v1A7Cp0197*
+ ID_INPUT_KEY=1
+ KEYBOARD_KEY_272=btn_left
+ KEYBOARD_KEY_273=reserved
+ KEYBOARD_KEY_274=btn_right
+ KEYBOARD_KEY_277=btn_forward
+ KEYBOARD_KEY_278=btn_back
+
 evdev:input:b0003v1A7Cp0191*
  ID_INPUT_KEY=1
  ID_INPUT_KEYBOARD=1
@@ -96,6 +119,16 @@ evdev:input:b0003v1A7Cp0191*
  KEYBOARD_KEY_90004=btn_forward
  KEYBOARD_KEY_90005=btn_middle
  KEYBOARD_KEY_90006=btn_side
+
+# Corded Evoluent Mouse
+evdev:input:b0003v1A7Cp0191e0111*
+ ID_INPUT_KEY=1
+ ID_INPUT_KEYBOARD=1
+ KEYBOARD_KEY_90003=btn_right
+ KEYBOARD_KEY_90004=btn_forward
+ KEYBOARD_KEY_90005=btn_middle
+ KEYBOARD_KEY_90006=btn_side
+
 ```
 
 Build the hardware database and reload the rule:
