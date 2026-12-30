@@ -31,20 +31,20 @@ services:
         source: networking_nginx-proxy-manager_letsencrypt
         target: /mnt/nginx-proxy-manager_letsencrypt
         read_only: true
-      - type: volume
-        source: xwiki_mariadb-data
-        target: /mnt/xwiki_mariadb-data
-        read_only: true
-      - type: volume
-        source: xwiki_xwiki-data
-        target: /mnt/xwiki_xwiki-data
-        read_only: true
+      # - type: volume
+      #   source: xwiki_mariadb-data
+      #   target: /mnt/xwiki_mariadb-data
+      #   read_only: true
+      # - type: volume
+      #   source: xwiki_xwiki-data
+      #   target: /mnt/xwiki_xwiki-data
+      #   read_only: true
 
       # - /path/to/backup/data:/userdata  # Mount local paths to backup
       # - /path/to/local/repos:/repos     # Mount local repos (optional for remote storage)
       # Would not be used if I were backing up to cloud directly
       - type: bind
-        source: /pool/docker_archive/volumes
+        source: /pool/archive/docker-volumes/volumes
         target: /repos      
     environment:
       - BACKREST_DATA=/data
